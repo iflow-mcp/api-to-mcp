@@ -275,10 +275,32 @@ const disableXMcp = argv.disableXMcp !== undefined ? argv.disableXMcp :
                     jsonConfig.disableXMcp !== undefined ? jsonConfig.disableXMcp : false;
 
 // Generate the final configuration object with correct priorities applied
+const packageDir = getPackageDirectory();
+const resolveSpecPath = (specPath: string): string => {
+    if (isHttpUrl(specPath)) {
+        return specPath;
+    }
+    // If we have a package directory, resolve relative to it
+    if (packageDir && !path.isAbsolute(specPath)) {
+        return path.resolve(packageDir, specPath);
+    }
+    // Otherwise resolve relative to current working directory
+    return path.resolve(specPath);
+};
+
 export const config = {
-    specPath: isHttpUrl(specPath) ? specPath : path.resolve(specPath),
+    specPath: resolveSpecPath(specPath),
     overlayPaths: overlays
-        ? overlays.split(',').map((p: string) => isHttpUrl(p.trim()) ? p.trim() : path.resolve(p.trim()))
+        ? overlays.split(',').map((p: string) => {
+            const trimmed = p.trim();
+            if (isHttpUrl(trimmed)) {
+                return trimmed;
+            }
+            if (packageDir && !path.isAbsolute(trimmed)) {
+                return path.resolve(packageDir, trimmed);
+            }
+            return path.resolve(trimmed);
+        })
         : [],
     mcpPort: port,
     targetApiBaseUrl: targetUrl, // Now properly respects priority

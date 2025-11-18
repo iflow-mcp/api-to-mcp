@@ -1,8 +1,7 @@
 {
-  "spec": "./specs/petstore-openapi.json",
-  "overlays": "./specs/petstore-overlay.json",
+  "spec": "test-openapi.json",
   "port": 8080,
-  "targetUrl": "https://petstore3.swagger.io/api/v3",
+  "targetUrl": "https://jsonplaceholder.typicode.com",
   "whitelist": "*",
   "headers": {
     "X-Custom-Header": "custom-value",
